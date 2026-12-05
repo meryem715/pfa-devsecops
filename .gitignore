@@ -1,0 +1,23 @@
+# ===== Secrets : ne JAMAIS commiter =====
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+kubeconfig*
+
+# ===== Terraform : l'état peut contenir des secrets =====
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+
+# ===== Systèmes et éditeurs =====
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
