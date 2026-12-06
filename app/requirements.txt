@@ -1,0 +1,8 @@
+# Dépendances de l'application (versions épinglées = reproductibles)
+Flask==3.1.1
+pg8000==1.31.2
+
+# FAILLE V3 (volontaire) : ancienne version avec une CVE connue
+# (fuite de l'en-tête Proxy-Authorization, CVE-2023-32681).
+# Corrigée en phase 2 grâce à l'analyse des dépendances (SCA).
+requests==2.25.1
