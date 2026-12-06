@@ -1,0 +1,8 @@
+# Configuration des outils Python du projet
+
+[tool.pytest.ini_options]
+pythonpath = ["app"]     # pytest trouve app.py dans le dossier app/
+testpaths = ["tests"]    # les tests sont dans tests/
+
+[tool.ruff]
+line-length = 100        # longueur maximale d'une ligne de code

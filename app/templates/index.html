@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Carnet de notes - PFA DevSecOps</title>
+</head>
+<body>
+    <h1>Carnet de notes</h1>
+
+    <h2>Ajouter une note</h2>
+    <form method="post" action="/">
+        <input type="text" name="title" placeholder="Titre" required>
+        <br>
+        <textarea name="content" placeholder="Contenu" required></textarea>
+        <br>
+        <button type="submit">Ajouter</button>
+    </form>
+
+    <h2>Rechercher (API)</h2>
+    <form method="get" action="/api/notes/search">
+        <input type="text" name="q" placeholder="Mot du titre">
+        <button type="submit">Rechercher</button>
+    </form>
+
+    <h2>Mes notes</h2>
+    {% for note in notes %}
+        <article>
+            <h3>{{ note.title }}</h3>
+            {# FAILLE V5 (volontaire) : XSS.
+               Le filtre "safe" désactive l'échappement automatique :
+               si une note contient une balise script, le navigateur l'exécute.
+               Correction : retirer "| safe". #}
+            <p>{{ note.content | safe }}</p>
+            <small>{{ note.created_at }}</small>
+        </article>
+    {% else %}
+        <p>Aucune note pour l'instant.</p>
+    {% endfor %}
+</body>
+</html>
