@@ -2,39 +2,154 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carnet de notes - PFA DevSecOps</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: #f4f6fb;
+            color: #1f2937;
+        }
+        header {
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 24px 16px;
+            text-align: center;
+        }
+        header h1 { margin: 0; font-size: 28px; }
+        header p { margin: 6px 0 0; opacity: 0.85; }
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+            text-align: center;
+            padding: 10px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #fcd34d;
+        }
+        main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        .card h2 { margin-top: 0; font-size: 20px; color: #1e3a8a; }
+        label { display: block; font-weight: 600; margin: 12px 0 6px; }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+        textarea { min-height: 90px; resize: vertical; }
+        button {
+            margin-top: 14px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .search { display: flex; gap: 10px; }
+        .search input { flex: 1; }
+        .search button { margin-top: 0; }
+        .hint { font-size: 13px; color: #64748b; margin: 8px 0 0; }
+        .notes-header { display: flex; justify-content: space-between; align-items: center; }
+        .badge {
+            background: #e0e7ff;
+            color: #3730a3;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 14px;
+        }
+        .notes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .note {
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+            padding: 14px;
+            background: #fafbff;
+        }
+        .note h3 { margin: 0 0 8px; font-size: 17px; word-break: break-word; }
+        .note p { margin: 0 0 10px; white-space: pre-wrap; word-break: break-word; }
+        .note small { color: #64748b; }
+        .empty { color: #64748b; font-style: italic; }
+        footer { text-align: center; color: #94a3b8; font-size: 13px; padding: 20px; }
+    </style>
 </head>
 <body>
-    <h1>Carnet de notes</h1>
+    <header>
+        <h1>Carnet de notes</h1>
+        <p>Application de démonstration du PFA DevSecOps</p>
+    </header>
 
-    <h2>Ajouter une note</h2>
-    <form method="post" action="/">
-        <input type="text" name="title" placeholder="Titre" required>
-        <br>
-        <textarea name="content" placeholder="Contenu" required></textarea>
-        <br>
-        <button type="submit">Ajouter</button>
-    </form>
+    <div class="warning">
+        Application volontairement vulnérable, à usage pédagogique uniquement.
+        Ne jamais la déployer en production.
+    </div>
 
-    <h2>Rechercher (API)</h2>
-    <form method="get" action="/api/notes/search">
-        <input type="text" name="q" placeholder="Mot du titre">
-        <button type="submit">Rechercher</button>
-    </form>
+    <main>
+        <section class="card">
+            <h2>Ajouter une note</h2>
+            <form method="post" action="/">
+                <label for="title">Titre</label>
+                <input type="text" id="title" name="title" placeholder="Ex. : Réunion de projet" required>
 
-    <h2>Mes notes</h2>
-    {% for note in notes %}
-        <article>
-            <h3>{{ note.title }}</h3>
-            {# FAILLE V5 (volontaire) : XSS.
-               Le filtre "safe" désactive l'échappement automatique :
-               si une note contient une balise script, le navigateur l'exécute.
-               Correction : retirer "| safe". #}
-            <p>{{ note.content | safe }}</p>
-            <small>{{ note.created_at }}</small>
-        </article>
-    {% else %}
-        <p>Aucune note pour l'instant.</p>
-    {% endfor %}
+                <label for="content">Contenu</label>
+                <textarea id="content" name="content" placeholder="Votre note..." required></textarea>
+
+                <button type="submit">Ajouter la note</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Rechercher une note</h2>
+            <form class="search" method="get" action="/api/notes/search">
+                <input type="text" name="q" placeholder="Mot présent dans le titre">
+                <button type="submit">Rechercher</button>
+            </form>
+            <p class="hint">Les résultats s'affichent au format JSON (API).</p>
+        </section>
+
+        <section class="card">
+            <div class="notes-header">
+                <h2>Mes notes</h2>
+                <span class="badge">{{ notes | length }} note(s)</span>
+            </div>
+
+            {% if notes %}
+                <div class="notes">
+                    {% for note in notes %}
+                        <article class="note">
+                            <h3>{{ note.title }}</h3>
+                            {# FAILLE V5 (volontaire) : XSS.
+                               Le filtre "safe" désactive l'échappement automatique :
+                               si une note contient une balise script, le navigateur l'exécute.
+                               Correction : retirer "| safe". #}
+                            <p>{{ note.content | safe }}</p>
+                            <small>Créée le {{ note.created_at }}</small>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty">Aucune note pour l'instant. Ajoutez-en une ci-dessus.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>PFA DevSecOps - chaîne CI/CD sécurisée</footer>
 </body>
 </html>
