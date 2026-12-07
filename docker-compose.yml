@@ -1,0 +1,19 @@
+# Environnement local : base de données PostgreSQL pour l'application.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: notes
+      POSTGRES_USER: notes_user
+      # FAILLE V6 (volontaire) : mot de passe de la base écrit en clair.
+      # Corrigé en phase 4 : il sera stocké dans AWS Secrets Manager.
+      POSTGRES_PASSWORD: "SuperSecret123!"
+    ports:
+      # 127.0.0.1 : la base n'est joignable QUE depuis ton PC,
+      # pas depuis les autres machines du réseau (Wi-Fi, etc.).
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
