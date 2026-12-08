@@ -30,6 +30,28 @@ jobs:
 
       - name: Tests (pytest)
         run: pytest -v
+  sast:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les outils SAST
+        run: pip install bandit==1.8.0 semgrep
+
+      - name: Analyse Bandit (Python)
+        continue-on-error: true
+        run: bandit -r app
+
+      - name: Analyse Semgrep (multi-langages)
+        continue-on-error: true
+        run: semgrep --config=p/python --config=p/flask --metrics=off app
   # --- Job de securite : detection de secrets (mode AUDIT) ---
     # --- Job de securite : detection de secrets (mode AUDIT) ---
   secrets-scan:
