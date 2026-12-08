@@ -18,8 +18,7 @@ app = Flask(__name__)
 # accès à rien, mais les outils de détection de secrets la reconnaissent.
 # FAILLE V2 (volontaire) : fausse cle AWS au format valide (n'ouvre rien).
 # "FAKE" dans la cle rend evident qu'elle est fabriquee pour la demo.
-API_TOKEN = "demo_tok_a7K9fL2mQ7vX1pR4nT6wZ8yB0cD5eF3gH1jS4uW"
-
+API_TOKEN = "xB3kR8nQ2wZ7vP1pL5mT9cB4yH6dG0sJ2uE8iO4qW7a"
 # Connexion à PostgreSQL : les paramètres viennent des variables d'environnement.
 DB_CONFIG = {
     "host": os.environ.get("DB_HOST", "localhost"),
