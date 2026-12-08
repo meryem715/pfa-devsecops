@@ -30,6 +30,19 @@ jobs:
 
       - name: Tests (pytest)
         run: pytest -v
+  # --- Job de securite : detection de secrets (mode AUDIT) ---
+    # --- Job de securite : detection de secrets (mode AUDIT) ---
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0      # tout l'historique Git
+
+      - name: Detection de secrets (Gitleaks)
+        continue-on-error: true    # MODE AUDIT : signale, ne bloque pas
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source="/repo" --verbose
 
   build-image:
     runs-on: ubuntu-latest
