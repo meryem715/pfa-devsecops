@@ -87,3 +87,13 @@ jobs:
       - name: Scanner l'image (Trivy)
         continue-on-error: true
         run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --scanners vuln --severity HIGH,CRITICAL notes-app:ci
+
+  iac-scan:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+      - name: Analyse IaC (Checkov)
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src" bridgecrew/checkov -d /src/infra --compact --quiet
