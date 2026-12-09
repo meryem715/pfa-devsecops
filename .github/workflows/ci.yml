@@ -84,3 +84,6 @@ jobs:
 
       - name: Construire l'image Docker
         run: docker build -t notes-app:ci ./app
+      - name: Scanner l'image (Trivy)
+        continue-on-error: true
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --scanners vuln --severity HIGH,CRITICAL notes-app:ci
