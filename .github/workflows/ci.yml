@@ -52,7 +52,16 @@ jobs:
       - name: Analyse Semgrep (multi-langages)
         continue-on-error: true
         run: semgrep --config=p/python --config=p/flask --metrics=off app
-  # --- Job de securite : detection de secrets (mode AUDIT) ---
+  sca:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Analyse SCA (Trivy)
+        run: docker run --rm -v "$PWD:/src" aquasec/trivy fs --scanners vuln /src/app
+        # --- Job de securite : detection de secrets (mode AUDIT) ---
     # --- Job de securite : detection de secrets (mode AUDIT) ---
   secrets-scan:
     runs-on: ubuntu-latest
