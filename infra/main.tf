@@ -1,5 +1,5 @@
 # Infrastructure AWS en Terraform, pointée vers Floci (émulateur local).
-# CONTIENT DES MAUVAISES CONFIGURATIONS VOLONTAIRES (à détecter avec Checkov).
+# Version corrigée après le premier scan Checkov (21 échecs -> voir PR).
 
 provider "aws" {
   region                      = "us-east-1"
@@ -14,42 +14,68 @@ provider "aws" {
     s3  = "http://localhost:4566"
     iam = "http://localhost:4566"
     sts = "http://localhost:4566"
+    kms = "http://localhost:4566"
   }
+}
+
+# --- Clé KMS pour chiffrer les données clients ---
+resource "aws_kms_key" "donnees_clients" {
+  description         = "Chiffrement du bucket donnees-clients"
+  enable_key_rotation = true
 }
 
 # --- Bucket S3 pour des donnees clients ---
 resource "aws_s3_bucket" "donnees_clients" {
   bucket = "donnees-clients"
+
+  #checkov:skip=CKV_AWS_144:Replication inter-regions hors perimetre (une seule region, pas de budget)
+  #checkov:skip=CKV_AWS_18:Bucket de logs dedie prevu plus tard (il creerait ses propres alertes)
+  #checkov:skip=CKV2_AWS_62:Aucun besoin metier de notifications d'evenements
+  #checkov:skip=CKV2_AWS_61:Aucune regle de cycle de vie necessaire pour la demo
 }
 
-# MISCONFIG 1 : bucket PUBLIC (toutes les protections anti-public desactivees)
+# CORRECTION 1 : toutes les protections anti-public activees
 resource "aws_s3_bucket_public_access_block" "donnees_clients" {
   bucket                  = aws_s3_bucket.donnees_clients.id
-  block_public_acls       = false
-  block_public_policy     = false
-  ignore_public_acls      = false
-  restrict_public_buckets = false
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
-# MISCONFIG 2 : acces public en lecture accorde explicitement
-resource "aws_s3_bucket_acl" "donnees_clients" {
+# CORRECTION 2 : l'ACL public-read est supprimee (ressource aws_s3_bucket_acl retiree)
+
+# CORRECTION 3 : chiffrement KMS + versioning
+resource "aws_s3_bucket_server_side_encryption_configuration" "donnees_clients" {
   bucket = aws_s3_bucket.donnees_clients.id
-  acl    = "public-read"
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.donnees_clients.arn
+    }
+  }
 }
 
-# MISCONFIG 3 (implicite) : aucun chiffrement ni versioning defini
+resource "aws_s3_bucket_versioning" "donnees_clients" {
+  bucket = aws_s3_bucket.donnees_clients.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
 
 # --- Politique IAM ---
-# MISCONFIG 4 : permissions bien trop larges (tous les droits sur tout)
-resource "aws_iam_policy" "acces_total" {
-  name = "acces-total"
+# CORRECTION 4 : moindre privilege (2 actions, sur ce bucket uniquement)
+resource "aws_iam_policy" "acces_donnees_clients" {
+  name = "acces-donnees-clients"
 
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
-      Action   = "*"
-      Resource = "*"
+      Action   = ["s3:GetObject", "s3:PutObject"]
+      Resource = "${aws_s3_bucket.donnees_clients.arn}/*"
     }]
   })
 }
