@@ -1,25 +1,24 @@
-# Dockerfile NAÏF (volontairement non durci) - version de départ de la phase 1.
-# FAILLE V4 (volontaire) : image de base complète + exécution en root.
-# Sera durci en phase 3 (image slim, utilisateur non-root).
+# Dockerfile DURCI (phase 3) : image minimale + utilisateur non-root.
 
-# Image de base : Python 3.12, version COMPLÈTE (~1 Go, beaucoup de paquets).
-FROM python:3.12
+# Image de base MINIMALE : Python 3.12 slim (~150 Mo au lieu de ~1 Go).
+FROM python:3.12-slim
 
-# Dossier de travail dans l'image.
 WORKDIR /app
 
-# On copie d'abord SEULEMENT requirements.txt, puis on installe.
-# Ainsi, Docker ne réinstalle les dépendances que si ce fichier change.
+# Dépendances d'abord (couche mise en cache tant que requirements.txt ne change pas).
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# On copie ensuite le reste du code (app.py, templates/).
+# Code applicatif.
 COPY . .
 
-# Port utilisé par l'application dans le conteneur.
+# Création d'un utilisateur non-root et attribution des droits sur /app.
+RUN useradd --create-home appuser && chown -R appuser /app
+
+# On bascule sur cet utilisateur : l'app ne tourne plus en root (corrige V4).
+USER appuser
+
 ENV PORT=5000
 EXPOSE 5000
 
-# Commande lancée au démarrage du conteneur.
-# L'application tourne en root : c'est la faille V4.
 CMD ["python", "app.py"]
