@@ -54,3 +54,59 @@ def test_page_accueil(mock_fetch, client):
     response = client.get("/")
     assert response.status_code == 200
     assert "Carnet de notes" in response.get_data(as_text=True)
+
+
+@patch("app.get_db")
+def test_sql_injection_bloquee(mock_get_db, client):
+    """V1 : une injection SQL doit être traitée comme du texte."""
+
+    connexion = mock_get_db.return_value
+
+    # Simule le curseur utilisé avec "with conn.cursor() as cur".
+    curseur = connexion.cursor.return_value.__enter__.return_value
+    curseur.fetchall.return_value = []
+
+    payload = "' OR 1=1 --"
+
+    response = client.get(
+        "/api/notes/search",
+        query_string={"q": payload}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == []
+
+    # Vérifie que la requête utilise un paramètre SQL.
+    curseur.execute.assert_called_once()
+
+    args, kwargs = curseur.execute.call_args
+
+    assert "%s" in args[0]
+    assert args[1] == (f"%{payload}%",)
+
+
+@patch("app.fetch_all_notes")
+def test_xss_bloquee(mock_fetch, client):
+    """V5 : le JavaScript stocké doit être échappé."""
+    payload = '<script>alert("Test XSS V5")</script>'
+
+    mock_fetch.return_value = [
+        {
+            "id": 1,
+            "title": "Test XSS V5",
+            "content": payload,
+            "created_at": None,
+        }
+    ]
+
+    response = client.get("/")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+
+    # Le script ne doit pas apparaître comme une balise active.
+    assert payload not in html
+
+    # Le contenu doit être échappé.
+    assert "&lt;script&gt;" in html
+    assert "&lt;/script&gt;" in html

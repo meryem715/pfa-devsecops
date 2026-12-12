@@ -28,3 +28,17 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# Secrets locaux PostgreSQL
+.local-secrets/
+
+# Terraform - fichiers locaux et sensibles
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Secrets locaux
+.local-secrets/

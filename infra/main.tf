@@ -19,10 +19,28 @@ provider "aws" {
 }
 
 # --- Clé KMS pour chiffrer les données clients ---
+
+# Clé KMS avec politique d'accès explicite
 resource "aws_kms_key" "donnees_clients" {
   description         = "Chiffrement du bucket donnees-clients"
   enable_key_rotation = true
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "EnableAccountAdministration"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::000000000000:root"
+        }
+        Action   = "kms:*"
+        Resource = "*"
+      }
+    ]
+  })
 }
+
 
 # --- Bucket S3 pour des donnees clients ---
 resource "aws_s3_bucket" "donnees_clients" {

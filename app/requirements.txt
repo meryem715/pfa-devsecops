@@ -6,3 +6,5 @@ pg8000==1.31.2
 # (fuite de l'en-tête Proxy-Authorization, CVE-2023-32681).
 # Corrigée en phase 2 grâce à l'analyse des dépendances (SCA).
 requests==2.25.1
+boto3
+psycopg[binary]>=3.2,<4
