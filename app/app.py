@@ -8,6 +8,7 @@ Ne jamais utiliser ce code en production.
 
 import os
 
+import boto3
 import pg8000.dbapi
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 
@@ -20,6 +21,21 @@ app = Flask(__name__)
 # "FAKE" dans la cle rend evident qu'elle est fabriquee pour la demo.
 API_TOKEN = "xB3kR8nQ2wZ7vP1pL5mT9cB4yH6dG0sJ2uE8iO4qW7a"
 # Connexion à PostgreSQL : les paramètres viennent des variables d'environnement.
+
+def get_db_password():
+    """Récupère le mot de passe PostgreSQL depuis Floci Secrets Manager."""
+
+    client = boto3.client(
+        "secretsmanager",
+        endpoint_url=os.environ["AWS_ENDPOINT_URL"],
+        region_name="us-east-1",
+    )
+
+    response = client.get_secret_value(
+        SecretId="pfa/postgres/password"
+    )
+
+    return response["SecretString"]
 DB_CONFIG = {
     "host": os.environ.get("DB_HOST", "localhost"),
     "port": int(os.environ.get("DB_PORT", "5432")),
@@ -27,7 +43,7 @@ DB_CONFIG = {
     "user": os.environ.get("DB_USER", "notes_user"),
     # FAILLE V6 (volontaire) : mot de passe de la base écrit en clair.
     # Corrigé en phase 4 : il sera lu dans AWS Secrets Manager.
-    "password": "SuperSecret123!",
+    "password": get_db_password(),
 }
 
 

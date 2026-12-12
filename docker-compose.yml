@@ -1,39 +1,67 @@
-# Environnement local : application + base de données PostgreSQL.
+
+# PFA DevSecOps — Flask + PostgreSQL
+# Phase 4.7 : correction de la vulnérabilité V6
+
 services:
+  # Base de données PostgreSQL
   db:
     image: postgres:16
+
     environment:
       POSTGRES_DB: notes
       POSTGRES_USER: notes_user
-      # FAILLE V6 (volontaire) : mot de passe en clair. Corrigé en phase 4.
-      POSTGRES_PASSWORD: "SuperSecret123!"
+
+      # Mot de passe lu depuis un fichier secret
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+
+    # Monte le fichier secret dans le conteneur
+    secrets:
+      - postgres_password
+
     ports:
       - "127.0.0.1:5432:5432"
+
+    # Stockage persistant de PostgreSQL
     volumes:
       - db_data:/var/lib/postgresql/data
-    # Vérifie que la base est PRÊTE avant de démarrer l'application.
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U notes_user -d notes"]
       interval: 5s
       timeout: 3s
       retries: 5
 
+  # Application Flask
   app:
-    # Construit l'image à partir de app/Dockerfile.
     build: ./app
+
     environment:
-      # DB_HOST = "db" : le nom du service de la base, PAS localhost.
+      # Connexion à PostgreSQL
       DB_HOST: db
       DB_PORT: 5432
       DB_NAME: notes
       DB_USER: notes_user
       PORT: 5000
+
+      # Connexion à Floci (AWS simulé)
+      AWS_ENDPOINT_URL: "http://host.docker.internal:4566"
+      AWS_ACCESS_KEY_ID: "test"
+      AWS_SECRET_ACCESS_KEY: "test"
+      AWS_DEFAULT_REGION: "us-east-1"
+
     ports:
       - "127.0.0.1:5001:5000"
-    # L'application attend que la base soit "healthy" avant de démarrer.
+
+    # Flask attend que PostgreSQL soit prêt
     depends_on:
       db:
         condition: service_healthy
 
+# Volume pour conserver les données PostgreSQL
 volumes:
   db_data:
+
+# Secret Docker provenant du fichier local
+secrets:
+  postgres_password:
+    file: ./.local-secrets/postgres_password.txt
