@@ -146,8 +146,12 @@ def api_search_notes():
     # FAILLE V1 (volontaire) : INJECTION SQL.
     # Le texte de l'utilisateur est collé directement dans la requête.
     # Correction : requête paramétrée, comme dans insert_note().
-    query = "SELECT id, title, content, created_at FROM notes WHERE title LIKE '%" + q + "%'"
-    cur.execute(query)
+    query = """
+        SELECT id, title, content, created_at
+        FROM notes
+        WHERE title LIKE %s
+    """
+    cur.execute(query, (f"%{q}%",))
     rows = cur.fetchall()
     conn.close()
     return jsonify([row_to_dict(r) for r in rows])

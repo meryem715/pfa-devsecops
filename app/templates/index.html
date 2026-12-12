@@ -139,7 +139,7 @@
                                Le filtre "safe" désactive l'échappement automatique :
                                si une note contient une balise script, le navigateur l'exécute.
                                Correction : retirer "| safe". #}
-                            <p>{{ note.content | safe }}</p>
+                            <p>{{ note.content }}</p>
                             <small>Créée le {{ note.created_at }}</small>
                         </article>
                     {% endfor %}
