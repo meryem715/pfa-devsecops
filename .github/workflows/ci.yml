@@ -87,10 +87,8 @@ jobs:
         run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image --scanners vuln --severity HIGH,CRITICAL notes-app:ci
   iac-scan:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Recuperer le code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Analyse IaC (Checkov)
-        continue-on-error: true
         run: docker run --rm -v "$PWD:/src" bridgecrew/checkov@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc -d /src/infra --compact --quiet
