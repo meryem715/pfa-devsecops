@@ -1,0 +1,79 @@
+
+# Phase CD - Publication securisee de l'image Flask dans GHCR
+name: CD - Publish Docker Image
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish-ghcr:
+    name: Build and publish to GHCR
+
+    # Publier uniquement apres une CI reussie sur un push main.
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      }}
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Recuperer le commit valide par la CI
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Definir le nom et les tags
+        shell: bash
+        env:
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          echo "VERSION=sha-${COMMIT_SHA}" >> "$GITHUB_ENV"
+
+      - name: Construire l'image Docker
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}" \
+            -t "${IMAGE}:${VERSION}" \
+            ./app
+
+      - name: Connexion a GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Publier l'image versionnee
+        run: docker push "${IMAGE}:${VERSION}"
+
+      - name: Publier le tag latest
+        run: |
+          docker tag "${IMAGE}:${VERSION}" "${IMAGE}:latest"
+          docker push "${IMAGE}:latest"
+
+      - name: Resume de publication
+        run: |
+          {
+            echo "### Publication GHCR reussie"
+            echo "Image : ${IMAGE}:${VERSION}"
+            echo "Tag : ${IMAGE}:latest"
+          } >> "$GITHUB_STEP_SUMMARY"
