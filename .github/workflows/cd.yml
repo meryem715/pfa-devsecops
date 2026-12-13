@@ -69,9 +69,11 @@ jobs:
         run: |
           docker tag "${IMAGE}:${VERSION}" "${IMAGE}:latest"
           docker push "${IMAGE}:latest"
-
+     
       - name: Resume de publication
         run: |
-          echo "### Publication GHCR reussie" >> "$GITHUB_STEP_SUMMARY"
-          echo "Image : ${IMAGE}:${VERSION}" >> "$GITHUB_STEP_SUMMARY"
-          echo "Tag : ${IMAGE}:latest" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Publication GHCR reussie"
+            echo "Image : ${IMAGE}:${VERSION}"
+            echo "Tag : ${IMAGE}:latest"
+          } >> "$GITHUB_STEP_SUMMARY"
