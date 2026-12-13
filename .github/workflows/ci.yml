@@ -49,7 +49,7 @@ jobs:
         run: bandit -r app || true
 
       - name: Security Gate Bandit - HIGH
-        run: bandit -r app -ll
+        run: bandit -r app -lll
 
       - name: Analyse Semgrep
         run: semgrep --config=p/python --config=p/flask --metrics=off app
