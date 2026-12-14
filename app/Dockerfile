@@ -2,7 +2,10 @@
 
 # Image de base MINIMALE : Python 3.12 slim (~150 Mo au lieu de ~1 Go).
 FROM python:3.12-slim
-
+# Installer les mises à jour Debian disponibles
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 # Dépendances d'abord (couche mise en cache tant que requirements.txt ne change pas).
