@@ -4,10 +4,6 @@ Carnet de notes - application de démonstration du PFA DevSecOps.
 
 Application Flask utilisant PostgreSQL et AWS Secrets Manager
 simulé avec Floci.
-
-Ce projet contient une vulnérabilité V2 volontaire
-pour démontrer la détection de secrets dans le pipeline.
-Ne pas utiliser tel quel en production.
 """
 
 import os
@@ -18,16 +14,6 @@ from flask import Flask, jsonify, redirect, render_template, request, url_for
 
 
 app = Flask(__name__)
-
-
-# ==========================================================
-# V2 - FAUSSE CLÉ VOLONTAIRE (démonstration Gitleaks)
-# ==========================================================
-
-# Cette valeur est fictive et ne donne accès à aucun service.
-# Elle est conservée pour les tests de détection de secrets.
-
-API_TOKEN = "xB3kR8nQ2wZ7vP1pL5mT9cB4yH6dG0sJ2uE8iO4qW7a"
 
 
 # ==========================================================
@@ -228,8 +214,3 @@ def api_search_notes():
         conn.close()
 
     return jsonify([row_to_dict(row) for row in rows])
-
-
-# ==========================================================
-# DÉMARRAGE DE L'APPLICATION
-# ==========================================================
