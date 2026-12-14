@@ -56,7 +56,6 @@ jobs:
 
       - name: Security Gate Semgrep
         run: semgrep --config=p/python --config=p/flask --metrics=off --error app
-        continue-on-error: true
   sca:
     runs-on: ubuntu-latest
     continue-on-error: true
