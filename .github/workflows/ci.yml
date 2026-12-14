@@ -58,13 +58,19 @@ jobs:
         run: semgrep --config=p/python --config=p/flask --metrics=off --error app
   sca:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Récupérer le code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Analyse SCA (Trivy)
-        run: docker run --rm -v "$PWD:/src" aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 fs --scanners vuln /src/app    # --- Job de securite : detection de secrets (mode AUDIT) ---
+      - name: Security Gate SCA (Trivy)
+        run: |
+          docker run --rm \
+            -v "$PWD:/src" \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            fs --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            /src/app
   secrets-scan:
     runs-on: ubuntu-latest
     steps:
